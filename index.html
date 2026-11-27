@@ -1,0 +1,662 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Festival Matchmaker 2027</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a wristband-striped app with three steps (pick, match, group), one column, tables scroll on their own */
+:root {
+  --bg: #f2f3f6;
+  --surface: #ffffff;
+  --ink: #16171d;
+  --muted: #5c5f6b;
+  --line: #dcdee5;
+  --chip: #e8e9ef;
+  --accent: #16171d;
+  --on-accent: #ffffff;
+  --good: #1f8a4c;
+  --dtrh: #c2255c;
+  --bks: #2b8a3e;
+  --porto: #1971c2;
+  --rw: #e8590c;
+  --mad: #6741d9;
+  --font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111217; --surface: #1a1b22; --ink: #eceef4; --muted: #9a9daa; --line: #2c2e38; --chip: #24262f;
+    --accent: #eceef4; --on-accent: #111217; --good: #51cf66;
+    --dtrh: #f06595; --bks: #51cf66; --porto: #4dabf7; --rw: #ff922b; --mad: #9775fa;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111217; --surface: #1a1b22; --ink: #eceef4; --muted: #9a9daa; --line: #2c2e38; --chip: #24262f;
+  --accent: #eceef4; --on-accent: #111217; --good: #51cf66;
+  --dtrh: #f06595; --bks: #51cf66; --porto: #4dabf7; --rw: #ff922b; --mad: #9775fa;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 120px; }
+.band { height: 10px; display: grid; grid-template-columns: repeat(5, 1fr); }
+.band span:nth-child(1){background:var(--dtrh)} .band span:nth-child(2){background:var(--bks)} .band span:nth-child(3){background:var(--porto)} .band span:nth-child(4){background:var(--rw)} .band span:nth-child(5){background:var(--mad)}
+header.top { padding-block: 28px 8px; display: flex; flex-direction: column; gap: 6px; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 6vw, 48px); line-height: 1.02; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 62ch; }
+nav.steps { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 18px 22px; }
+nav.steps a { text-decoration: none; color: var(--ink); background: var(--chip); padding: 8px 14px; border-radius: 999px; font-weight: 500; display: inline-flex; gap: 8px; align-items: center; }
+nav.steps a .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+nav.steps a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+nav.steps a[aria-current="page"] .n { color: var(--on-accent); opacity: .7; }
+nav.steps a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--porto); outline-offset: 2px; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+h3 { font-family: var(--font-display); font-weight: 700; font-size: 18px; margin: 0; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+section.view { display: flex; flex-direction: column; gap: 20px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; min-width: 0; }
+input[type="text"], input[type="search"] { font: inherit; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.fbtn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.fbtn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.bands { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.bandbtn { font: inherit; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bandbtn:hover { border-color: var(--muted); }
+.bandbtn .nm { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+.bandbtn .nm .hl { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: .04em; white-space: nowrap; padding-top: 3px; }
+.bandbtn .fs { display: flex; gap: 4px; }
+.bandbtn .fs span { font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; color: #fff; }
+.bandbtn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.bandbtn[aria-pressed="true"] .hl { color: var(--on-accent); opacity: .7; }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
+.dock .in { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 700; border: 0; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 11px 20px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.status { font-size: 13px; color: var(--muted); }
+.status.ok { color: var(--good); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rank { display: flex; flex-direction: column; gap: 10px; }
+.fest { display: grid; grid-template-columns: 8px 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.fest .stripe { background: var(--c); }
+.fest .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fest .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.fest .score { font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meter { height: 8px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--c); border-radius: 999px; }
+.matched { display: flex; flex-wrap: wrap; gap: 4px; }
+.matched span { font-size: 12px; background: var(--chip); border-radius: 6px; padding: 2px 8px; }
+.meta { font-size: 13px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+.winner { border: 2px solid var(--c); }
+.pill { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: var(--c); color: #fff; border-radius: 999px; padding: 3px 9px; }
+.plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.plan .slot { border-left: 6px solid var(--c, var(--line)); }
+.toggle { display: inline-flex; background: var(--chip); border-radius: 999px; padding: 3px; gap: 2px; }
+.toggle button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.15); font-weight: 700; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+td .fname { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; }
+td.total { font-weight: 700; }
+.est { color: var(--muted); font-size: 11px; font-family: var(--font-body); display: block; }
+.cell-best { background: color-mix(in srgb, var(--c) 18%, transparent); font-weight: 700; }
+.goto { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+.notes { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; max-width: 75ch; }
+.empty { border: 1px dashed var(--line); border-radius: 14px; padding: 22px; color: var(--muted); text-align: center; }
+.clash { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.groupcol { display: flex; flex-wrap: wrap; gap: 4px; }
+.groupcol span { font-size: 12px; background: var(--chip); border-radius: 6px; padding: 2px 8px; }
+.deck-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.progress { width: min(380px, 100%); display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pbar { height: 4px; background: var(--chip); border-radius: 999px; overflow: hidden; }
+.pbar i { display: block; height: 100%; width: 0; background: var(--ink); }
+.deck { position: relative; width: min(380px, 100%); aspect-ratio: 3 / 4; max-height: 62vh; }
+.swipe { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 24px; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.18); touch-action: none; user-select: none; cursor: grab; will-change: transform; }
+.swipe.back { transform: scale(.95) translateY(14px); filter: brightness(.85); cursor: default; }
+.swipe .art { position: absolute; inset: 0; }
+.swipe .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,0) 60%); }
+.swipe .initial { position: absolute; top: 18px; left: 22px; font-family: var(--font-display); font-weight: 800; font-size: 150px; line-height: 1; opacity: .25; }
+.swipe .bn { position: relative; font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 8vw, 42px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.swipe .stamp { position: absolute; top: 26px; font-family: var(--font-display); font-weight: 800; font-size: 28px; letter-spacing: .06em; padding: 4px 12px; border: 4px solid; border-radius: 10px; opacity: 0; }
+.swipe .stamp.yes { left: 22px; color: #8ce99a; transform: rotate(-12deg); }
+.swipe .stamp.no { right: 22px; color: #ffa8a8; transform: rotate(12deg); }
+.done { position: absolute; inset: 0; border: 1px dashed var(--line); border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: var(--surface); }
+.controls { display: flex; gap: 18px; align-items: center; }
+.round { font: inherit; width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 26px; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.round.undo { width: 46px; height: 46px; font-size: 20px; color: var(--muted); }
+.round.nope { color: #e03131; }
+.round.like { color: #2f9e44; }
+.round:disabled { opacity: .35; cursor: not-allowed; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; text-align: center; }
+.liked { display: flex; flex-wrap: wrap; gap: 6px; }
+.liked button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.liked button:hover { text-decoration: line-through; }
+@media (prefers-reduced-motion: no-preference) { .meter i, .pbar i { transition: width .4s ease; } .swipe.back { transition: transform .25s ease, filter .25s ease; } }
+</style>
+
+<div class="band" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+<div class="wrap">
+  <header class="top">
+    <span class="label">Summer 2027 · DTRH · BKS · Primavera Porto · Rock Werchter · Mad Cool</span>
+    <h1>Festival Matchmaker</h1>
+    <p class="sub">Pick the bands you'd travel for. We'll tell you which festival fits you best, what it costs from Madrid, and who in the group is going where.</p>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <a href="#pick" data-view="pick"><span class="n">1</span>Pick bands</a>
+    <a href="#match" data-view="match"><span class="n">2</span>Your match</a>
+    <a href="#group" data-view="group"><span class="n">3</span>Group plan</a>
+  </nav>
+
+  <!-- STEP 1 -->
+  <section class="view" id="view-pick">
+    <div class="row">
+      <div class="field">
+        <label class="label" for="name">Your name</label>
+        <input type="text" id="name" maxlength="40" placeholder="So your friends know it's you" autocomplete="nickname">
+      </div>
+    </div>
+    <div class="deck-wrap">
+      <div class="progress"><span id="progText"></span><div class="pbar"><i id="progBar"></i></div></div>
+      <div class="deck" id="deck" aria-live="polite"></div>
+      <div class="controls" id="controls">
+        <button type="button" class="round nope" id="btnNope" aria-label="Skip this band">✕</button>
+        <button type="button" class="round undo" id="btnUndo" aria-label="Undo last swipe">↺</button>
+        <button type="button" class="round like" id="btnLike" aria-label="I'd travel for this band">♥</button>
+      </div>
+      <p class="hint">Swipe right if you'd travel for them, left to skip. Arrow keys work too.</p>
+    </div>
+    <div id="likedBox"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="view" id="view-match" hidden>
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 id="matchTitle">Your match</h2>
+      <div class="toggle" role="group" aria-label="Where you sleep">
+        <button type="button" id="tentOwn" data-tent="own">Bring my tent</button>
+        <button type="button" id="tentPre" data-tent="pre">Pre-pitched tent</button>
+      </div>
+    </div>
+    <div id="matchBody"></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="view" id="view-group" hidden>
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2>Who goes where</h2>
+      <span class="status" id="groupStatus"></span>
+    </div>
+    <div id="friendsBody"></div>
+
+    <h2 style="margin-top:12px">Cost comparison per person</h2>
+    <div class="tablewrap">
+      <table id="costTable">
+        <thead>
+          <tr>
+            <th>Festival</th><th>Dates</th><th class="num">Ticket</th><th class="num">Sleeping<br>(own tent)</th><th class="num">Pre-pitched<br>tent extra</th><th class="num">Travel from<br>Madrid</th><th class="num">Total<br>own tent</th><th class="num">Total<br>pre-pitched</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <span>Totals use the middle of the travel range. "est." means the 2027 price isn't published yet, so it's based on 2026 prices or typical fares.</span>
+      <span>Pre-pitched: a tent that's already set up when you arrive (Rock Werchter's Hive My Space with tent, DTRH Rabbit Resort, BKS accommodation). Primavera Porto has no camping and Mad Cool is in Madrid, so there's no tent option there.</span>
+      <span>Clashes: BKS and Primavera Porto share a weekend in June; DTRH and Rock Werchter share early July. Mad Cool clashes with nothing.</span>
+    </div>
+  </section>
+</div>
+
+<div class="dock" id="dock">
+  <div class="in">
+    <span class="status" id="dockStatus">Pick at least one band</span>
+    <div class="row" style="align-items:center">
+      <button class="btn" id="goMatch" type="button" disabled>See my festival</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---------- Data ----------
+  const FESTS = [
+    { id: "dtrh", name: "Down The Rabbit Hole", short: "DTRH", where: "Ewijk, NL", dates: "2 to 4 Jul", slot: "july",
+      ticket: 329, ticketEst: true, sleepOwn: 0, sleepNote: "incl.", preExtra: 175, preEst: true, travel: [150, 290] },
+    { id: "bks", name: "Best Kept Secret", short: "BKS", where: "Hilvarenbeek, NL", dates: "11 to 13 Jun", slot: "june",
+      ticket: 310, ticketEst: false, sleepOwn: 15, sleepNote: "", preExtra: 160, preEst: true, travel: [130, 270] },
+    { id: "porto", name: "Primavera Porto", short: "Porto", where: "Porto, PT", dates: "10 to 13 Jun", slot: "june",
+      ticket: 200, ticketEst: false, sleepOwn: 320, sleepNote: "hostel, 4 nights", sleepEst: true, preExtra: null, travel: [50, 150] },
+    { id: "rw", name: "Rock Werchter", short: "RW", where: "Werchter, BE", dates: "1 to 4 Jul", slot: "july",
+      ticket: 320, ticketEst: false, sleepOwn: 49, sleepNote: "The Hive", preExtra: 118, preEst: false, travel: [140, 250] },
+    { id: "mad", name: "Mad Cool", short: "Mad Cool", where: "Madrid", dates: "7 to 10 Jul", slot: "mad",
+      ticket: 230, ticketEst: false, sleepOwn: 0, sleepNote: "home", preExtra: null, travel: [0, 0], extraNote: "+€99 for the Wed opening day" }
+  ];
+  const F = Object.fromEntries(FESTS.map(f => [f.id, f]));
+  const COLOR = { dtrh: "var(--dtrh)", bks: "var(--bks)", porto: "var(--porto)", rw: "var(--rw)", mad: "var(--mad)" };
+
+  // [name, festivals where they are a headliner, festivals where they play]
+  const LINEUP = {
+    dtrh: { head: ["Queens of the Stone Age", "The Chemical Brothers", "The War On Drugs"],
+      rest: ["Caroline Polachek", "Grace Jones", "James Blake", "Tom Misch", "Christine and the Queens", "Barry Can't Swim", "MUNA", "WILLOW", "Weyes Blood", "Spoon", "Dinosaur Jr.", "Tinariwen", "Wunderhorse", "Boy Harsher", "Channel Tres", "Fat Freddy's Drop", "Nu Genea", "Atarashii Gakko!", "Mike D", "Madra Salach", "Wasia Project", "Frenna", "Spinvis"] },
+    bks: { head: ["Phoebe Bridgers", "Fontaines D.C.", "Jungle"],
+      rest: ["Bonobo", "Bleachers", "DIIV", "Altın Gün", "English Teacher", "Beach Bunny", "ear", "flipturn", "American Football", "Fatoumata Diawara", "Kokoroko", "Buraka Som Sistema"] },
+    porto: { head: ["Fontaines D.C.", "Hayley Williams", "FKA twigs", "The Chemical Brothers", "Lola Young", "beabadoobee"],
+      rest: ["Tinashe", "Kim Petras", "Metronomy", "Wilco", "underscores", "Christine and the Queens", "DIIV", "Dinosaur Jr.", "Chvrches", "ANOHNI", "English Teacher", "Julien Baker", "Bleachers", "Converge", "Bonnie \"Prince\" Billy", "ear", "Juana Molina", "Friko", "Gurriers"] },
+    rw: { head: ["Massive Attack", "Muse", "Sam Fender", "Tame Impala"],
+      rest: ["Sombr", "Angèle", "Turnstile", "Nothing But Thieves", "The Neighbourhood", "Interpol", "James Blake", "5 Seconds of Summer", "Sofia Isella"] },
+    mad: { head: ["Faith No More", "Placebo", "The Strokes", "The xx", "Tame Impala", "RAYE", "ENHYPEN"],
+      rest: ["The Neighbourhood", "Jungle", "Sombr", "Daniel Caesar", "IDLES", "Kneecap", "The Mars Volta", "Nothing But Thieves", "Primus", "5 Seconds of Summer", "Leon Bridges", "James Blake", "Spoon", "Kehlani", "Foals", "Hot Chip", "Angèle", "Jack Johnson", "Tom Misch", "Biffy Clyro", "Christine and the Queens", "Ezra Collective", "Slowdive", "The Avalanches", "Mike D", "Declan McKenna", "Gurriers"] }
+  };
+  const slug = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const BANDS = {}; // id -> {name, fests:Set, head:Set}
+  for (const fid of Object.keys(LINEUP)) {
+    for (const [list, isHead] of [[LINEUP[fid].head, true], [LINEUP[fid].rest, false]]) {
+      for (const name of list) {
+        const id = slug(name);
+        BANDS[id] = BANDS[id] || { id, name, fests: new Set(), head: new Set() };
+        BANDS[id].fests.add(fid);
+        if (isHead) BANDS[id].head.add(fid);
+      }
+    }
+  }
+  const BAND_LIST = Object.values(BANDS).sort((a, b) => (b.head.size - a.head.size) || a.name.localeCompare(b.name));
+
+  // ---------- State ----------
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("fm27:" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("fm27:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const me = { name: store.get("name", ""), picks: new Set(store.get("picks", [])), tent: store.get("tent", "own") };
+  let friends = []; // [{id, name, picks, tent}]
+  let myId = null;
+  let db = null;
+  let syncState = "local"; // local | saving | saved | readonly
+
+  const $ = id => document.getElementById(id);
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "style") n.setAttribute("style", v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return n;
+  }
+  const eur = n => "€" + Math.round(n).toLocaleString("en-US");
+  const travelMid = f => (f.travel[0] + f.travel[1]) / 2;
+  const totalOwn = f => f.ticket + f.sleepOwn + travelMid(f);
+  const totalPre = f => f.preExtra == null ? null : totalOwn(f) + f.preExtra;
+  const costFor = (f, tent) => tent === "pre" && f.preExtra != null ? totalPre(f) : totalOwn(f);
+
+  function scoreFor(picks) {
+    const out = FESTS.map(f => {
+      const matched = [...picks].map(id => BANDS[id]).filter(b => b && b.fests.has(f.id));
+      const heads = matched.filter(b => b.head.has(f.id)).length;
+      return { f, matched, count: matched.length, heads };
+    });
+    return out.sort((a, b) => (b.count - a.count) || (b.heads - a.heads) || (totalOwn(a.f) - totalOwn(b.f)));
+  }
+  function bestPlan(picks, tent) {
+    const ranked = scoreFor(picks);
+    const by = Object.fromEntries(ranked.map(r => [r.f.id, r]));
+    const pick2 = (a, b) => {
+      const A = by[a], B = by[b];
+      if (A.count === 0 && B.count === 0) return null;
+      if (A.count !== B.count) return A.count > B.count ? A : B;
+      if (A.heads !== B.heads) return A.heads > B.heads ? A : B;
+      return costFor(A.f, tent) <= costFor(B.f, tent) ? A : B;
+    };
+    return { ranked, june: pick2("bks", "porto"), july: pick2("dtrh", "rw"), mad: by.mad.count ? by.mad : null };
+  }
+
+  // ---------- Step 1 ----------
+  // A shuffled deck per person, so nobody can guess a festival from the order
+  let order = store.get("order", null);
+  if (!Array.isArray(order) || order.length !== BAND_LIST.length || !order.every(id => BANDS[id])) {
+    order = BAND_LIST.map(b => b.id);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    store.set("order", order);
+  }
+  let seen = new Set(store.get("seen", []).filter(id => BANDS[id]));
+  me.picks.forEach(id => seen.add(id));
+  let history = [];
+  let animating = false;
+
+  function hue(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+  function art(id) {
+    const h = hue(id), h2 = (h + 50 + (h % 70)) % 360, a = (h * 7) % 360;
+    return "background:linear-gradient(" + a + "deg,hsl(" + h + " 70% 42%),hsl(" + h2 + " 75% 30%))";
+  }
+  const remaining = () => order.filter(id => !seen.has(id));
+
+  function makeCard(b, back) {
+    const yes = el("span", { class: "stamp yes" }, "GOING");
+    const no = el("span", { class: "stamp no" }, "SKIP");
+    const card = el("div", { class: "swipe" + (back ? " back" : ""), role: back ? null : "group", "aria-label": back ? null : b.name },
+      el("div", { class: "art", style: art(b.id) }),
+      el("span", { class: "initial", "aria-hidden": "true" }, b.name.replace(/^the\s+/i, "").charAt(0).toUpperCase()),
+      yes, no,
+      el("div", { class: "bn" }, b.name));
+    card._yes = yes; card._no = no;
+    return card;
+  }
+  function renderBands() {
+    const deck = $("deck"); deck.textContent = "";
+    const left = remaining();
+    const done = BAND_LIST.length - left.length;
+    $("progText").textContent = done + " of " + BAND_LIST.length + " bands · " + me.picks.size + " liked";
+    $("progBar").style.width = Math.round(done / BAND_LIST.length * 100) + "%";
+    $("btnUndo").disabled = !history.length;
+    $("btnNope").disabled = $("btnLike").disabled = !left.length;
+    if (!left.length) {
+      deck.append(el("div", { class: "done" },
+        el("h2", null, "That's everyone"),
+        el("p", { class: "sub", style: "margin:0" }, me.picks.size ? "You liked " + me.picks.size + " bands. Let's see where they're playing." : "You skipped them all. Start over and be a little less picky?"),
+        me.picks.size ? el("a", { href: "#match", class: "btn", style: "text-decoration:none" }, "See my festival") : null,
+        el("button", { type: "button", class: "btn ghost", onclick: restart }, "Start the deck again")));
+    } else {
+      if (left[1]) deck.append(makeCard(BANDS[left[1]], true));
+      const top = makeCard(BANDS[left[0]], false);
+      deck.append(top);
+      attachDrag(top, left[0]);
+    }
+    renderLiked();
+    updateDock();
+  }
+  function renderLiked() {
+    const box = $("likedBox"); box.textContent = "";
+    if (!me.picks.size) return;
+    box.append(el("div", { class: "card" },
+      el("span", { class: "label" }, "Your likes (tap one to remove it)"),
+      el("div", { class: "liked" }, [...me.picks].map(id => el("button", { type: "button", onclick: () => { me.picks.delete(id); store.set("picks", [...me.picks]); queueSave(); renderBands(); } }, BANDS[id].name)))));
+  }
+  function decide(id, like, card) {
+    if (animating) return;
+    animating = true;
+    const finish = () => {
+      seen.add(id); store.set("seen", [...seen]);
+      if (like) { me.picks.add(id); store.set("picks", [...me.picks]); queueSave(); }
+      history.push({ id, like });
+      animating = false;
+      renderBands();
+    };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!card || reduce) return finish();
+    card.style.transition = "transform .28s ease, opacity .28s ease";
+    card.style.transform = "translateX(" + (like ? 140 : -140) + "%) rotate(" + (like ? 18 : -18) + "deg)";
+    card.style.opacity = "0";
+    (like ? card._yes : card._no).style.opacity = "1";
+    setTimeout(finish, 260);
+  }
+  function undo() {
+    const last = history.pop();
+    if (!last) return;
+    seen.delete(last.id); store.set("seen", [...seen]);
+    if (last.like) { me.picks.delete(last.id); store.set("picks", [...me.picks]); queueSave(); }
+    renderBands();
+  }
+  function restart() {
+    seen = new Set(me.picks); history = [];
+    store.set("seen", [...seen]);
+    renderBands();
+  }
+  function attachDrag(card, id) {
+    let sx = 0, sy = 0, dx = 0, dragging = false;
+    card.addEventListener("pointerdown", e => { if (animating) return; dragging = true; sx = e.clientX; sy = e.clientY; dx = 0; card.setPointerCapture(e.pointerId); card.style.transition = "none"; card.style.cursor = "grabbing"; });
+    card.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      dx = e.clientX - sx; const dy = (e.clientY - sy) * 0.3;
+      card.style.transform = "translate(" + dx + "px," + dy + "px) rotate(" + (dx / 18) + "deg)";
+      const p = Math.min(1, Math.abs(dx) / 110);
+      card._yes.style.opacity = dx > 0 ? p : 0;
+      card._no.style.opacity = dx < 0 ? p : 0;
+    });
+    const end = () => {
+      if (!dragging) return; dragging = false; card.style.cursor = "";
+      if (Math.abs(dx) > 110) return decide(id, dx > 0, card);
+      card.style.transition = "transform .2s ease";
+      card.style.transform = ""; card._yes.style.opacity = 0; card._no.style.opacity = 0;
+    };
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", end);
+  }
+  const topCard = () => $("deck").querySelector(".swipe:not(.back)");
+  $("btnLike").addEventListener("click", () => { const l = remaining(); if (l.length) decide(l[0], true, topCard()); });
+  $("btnNope").addEventListener("click", () => { const l = remaining(); if (l.length) decide(l[0], false, topCard()); });
+  $("btnUndo").addEventListener("click", undo);
+  document.addEventListener("keydown", e => {
+    if (currentView() !== "pick" || e.target.closest("input")) return;
+    const l = remaining();
+    if (e.key === "ArrowRight" && l.length) { e.preventDefault(); decide(l[0], true, topCard()); }
+    else if (e.key === "ArrowLeft" && l.length) { e.preventDefault(); decide(l[0], false, topCard()); }
+    else if ((e.key === "z" || e.key === "Backspace") && history.length) { e.preventDefault(); undo(); }
+  });
+  function updateDock() {
+    const n = me.picks.size;
+    const view = currentView();
+    $("dock").hidden = view !== "pick";
+    $("goMatch").disabled = n === 0;
+    $("dockStatus").textContent = n === 0 ? "Pick at least one band" : n + (n === 1 ? " band picked" : " bands picked") + syncText();
+  }
+  function syncText() {
+    if (syncState === "saving") return " · saving…";
+    if (syncState === "saved") return " · saved for the group";
+    if (syncState === "readonly") return " · saved on this device only";
+    return "";
+  }
+
+  // ---------- Step 2 ----------
+  function renderMatch() {
+    $("tentOwn").setAttribute("aria-pressed", String(me.tent === "own"));
+    $("tentPre").setAttribute("aria-pressed", String(me.tent === "pre"));
+    const body = $("matchBody"); body.textContent = "";
+    $("matchTitle").textContent = me.name ? me.name + "'s match" : "Your match";
+    if (!me.picks.size) {
+      body.append(el("div", { class: "empty" }, "Pick a few bands first, then come back here.", el("br"), el("br"),
+        el("a", { href: "#pick", class: "btn", style: "display:inline-block;text-decoration:none" }, "Pick bands")));
+      return;
+    }
+    const plan = bestPlan(me.picks, me.tent);
+    const top = plan.ranked[0];
+    const max = Math.max(1, me.picks.size);
+
+    // Summer plan
+    const slot = (label, r, fallback) => {
+      const c = r ? COLOR[r.f.id] : "var(--line)";
+      return el("div", { class: "card slot", style: "--c:" + c },
+        el("span", { class: "label" }, label),
+        r ? el("h3", null, r.f.name) : el("h3", { style: "color:var(--muted)" }, fallback),
+        r ? el("span", { class: "meta" }, el("span", null, r.f.dates), el("span", null, r.count + " of your bands"), el("span", null, "≈ " + eur(costFor(r.f, me.tent)))) : null);
+    };
+    body.append(el("div", { class: "card", style: "gap:14px" },
+      el("div", null, el("span", { class: "label" }, "Perfect festival for you"),
+        el("h2", { style: "color:" + COLOR[top.f.id] + ";margin-top:4px" }, top.count ? top.f.name : "No match yet")),
+      el("p", { class: "sub", style: "margin:0" }, top.count
+        ? top.count + " of your " + me.picks.size + " picks play there, " + top.f.dates + ". Around " + eur(costFor(top.f, me.tent)) + " all in from Madrid" + (me.tent === "pre" && top.f.preExtra == null ? " (no tent option there, so this is the standard cost)" : "") + "."
+        : "None of your picks are confirmed yet. Lineups are still growing."),
+      el("span", { class: "label", style: "margin-top:6px" }, "If you want to do more than one (they clash in pairs)"),
+      el("div", { class: "plan" },
+        slot("June weekend", plan.june, "Skip June"),
+        slot("Early July", plan.july, "Skip early July"),
+        slot("Mad Cool, 7 to 10 Jul", plan.mad, "Not for you"))
+    ));
+
+    // Ranking
+    const rank = el("div", { class: "rank" });
+    plan.ranked.forEach((r, i) => {
+      const c = COLOR[r.f.id];
+      rank.append(el("div", { class: "fest" + (i === 0 && r.count ? " winner" : ""), style: "--c:" + c },
+        el("div", { class: "stripe" }),
+        el("div", { class: "body" },
+          el("div", { class: "head" },
+            el("div", { class: "row", style: "align-items:center;gap:8px" }, el("h3", null, r.f.name), i === 0 && r.count ? el("span", { class: "pill" }, "Best match") : null),
+            el("span", { class: "score" }, r.count + " / " + me.picks.size + " picks")),
+          el("div", { class: "meter", role: "img", "aria-label": r.count + " of " + me.picks.size + " picks" }, el("i", { style: "width:" + Math.round(r.count / max * 100) + "%" })),
+          el("div", { class: "meta" }, el("span", null, r.f.dates), el("span", null, r.f.where), el("span", null, "≈ " + eur(costFor(r.f, me.tent)) + " per person")),
+          r.matched.length ? el("div", { class: "matched" }, r.matched.map(b => el("span", null, b.name + (b.head.has(r.f.id) ? " ★" : "")))) : el("span", { class: "status" }, "None of your picks here yet.")
+        )));
+    });
+    body.append(el("span", { class: "label" }, "All five, ranked for you"), rank,
+      el("div", { class: "row" }, el("a", { href: "#group", class: "btn", style: "text-decoration:none" }, "See the group plan"),
+        el("a", { href: "#pick", class: "btn ghost", style: "text-decoration:none" }, "Change my picks")));
+  }
+
+  // ---------- Step 3 ----------
+  function renderCost() {
+    const tb = $("costTable").querySelector("tbody"); tb.textContent = "";
+    for (const f of FESTS) {
+      const est = t => t ? el("span", { class: "est" }, "est.") : null;
+      tb.append(el("tr", null,
+        el("td", null, el("span", { class: "fname" }, el("span", { class: "dot", style: "background:" + COLOR[f.id] }), f.name), el("span", { class: "est" }, f.where)),
+        el("td", { style: "white-space:nowrap" }, f.dates),
+        el("td", { class: "num" }, eur(f.ticket), est(f.ticketEst), f.extraNote ? el("span", { class: "est" }, f.extraNote) : null),
+        el("td", { class: "num" }, f.sleepOwn ? eur(f.sleepOwn) : "€0", f.sleepNote ? el("span", { class: "est" }, f.sleepNote + (f.sleepEst ? ", est." : "")) : null),
+        el("td", { class: "num" }, f.preExtra == null ? "n/a" : "+" + eur(f.preExtra), f.preExtra != null && f.preEst ? el("span", { class: "est" }, "est.") : null),
+        el("td", { class: "num" }, f.travel[1] ? eur(f.travel[0]) + " to " + eur(f.travel[1]) : "Metro"),
+        el("td", { class: "num total" }, eur(totalOwn(f))),
+        el("td", { class: "num total" }, f.preExtra == null ? "n/a" : eur(totalPre(f)))
+      ));
+    }
+  }
+  function allFriends() {
+    // Friends from the shared store, plus me if I'm not saved there yet
+    const list = friends.filter(x => x.picks && x.picks.length);
+    const mine = { id: myId || "me", name: me.name || "You", picks: [...me.picks], tent: me.tent, isMe: true };
+    const idx = list.findIndex(x => myId && x.id === myId);
+    if (idx >= 0) list[idx] = mine; else if (mine.picks.length) list.unshift(mine);
+    return list;
+  }
+  function renderGroup() {
+    renderCost();
+    const box = $("friendsBody"); box.textContent = "";
+    const people = allFriends();
+    $("groupStatus").textContent = db ? (people.length + (people.length === 1 ? " person" : " people") + " so far") : "Only your picks show here. Open the shared link signed in to see the group.";
+    if (!people.length) {
+      box.append(el("div", { class: "empty" }, "Nobody has picked bands yet. Start with step 1, then send the link to your friends.", el("br"), el("br"),
+        el("a", { href: "#pick", class: "btn", style: "display:inline-block;text-decoration:none" }, "Pick bands")));
+      return;
+    }
+    const rows = people.map(p => {
+      const picks = new Set(p.picks);
+      const plan = bestPlan(picks, p.tent);
+      return { p, plan, counts: Object.fromEntries(plan.ranked.map(r => [r.f.id, r.count])) };
+    });
+
+    // Friends x festivals table
+    const thead = el("thead", null, el("tr", null, el("th", null, "Friend"), FESTS.map(f => el("th", { class: "num" }, el("span", { class: "dot", style: "background:" + COLOR[f.id] + ";margin-right:6px" }), f.short)), el("th", null, "Should go to"), el("th", { class: "num" }, "Their cost")));
+    const tbody = el("tbody");
+    for (const r of rows) {
+      const top = r.plan.ranked[0];
+      tbody.append(el("tr", null,
+        el("td", null, el("strong", null, r.p.name || "Someone"), r.p.isMe ? el("span", { class: "est" }, "you") : null, el("span", { class: "est" }, r.p.picks.length + " picks · " + (r.p.tent === "pre" ? "pre-pitched tent" : "own tent"))),
+        FESTS.map(f => el("td", { class: "num" + (top.count && f.id === top.f.id ? " cell-best" : ""), style: "--c:" + COLOR[f.id] }, String(r.counts[f.id]))),
+        el("td", null, top.count ? el("span", { class: "goto", style: "color:" + COLOR[top.f.id] }, top.f.name) : el("span", { class: "status" }, "No match yet"),
+          (r.plan.june || r.plan.july) ? el("span", { class: "est" }, "Combo: " + [r.plan.june, r.plan.july, r.plan.mad].filter(Boolean).map(x => x.f.short).join(" + ")) : null),
+        el("td", { class: "num" }, top.count ? eur(costFor(top.f, r.p.tent)) : "n/a")
+      ));
+    }
+    box.append(el("div", { class: "tablewrap" }, el("table", { style: "min-width:680px" }, thead, tbody)));
+
+    // Festival groups
+    const groups = el("div", { class: "clash" });
+    for (const f of FESTS) {
+      const best = rows.filter(r => r.plan.ranked[0].count && r.plan.ranked[0].f.id === f.id);
+      const fans = rows.filter(r => r.counts[f.id] > 0);
+      groups.append(el("div", { class: "card slot", style: "--c:" + COLOR[f.id] + ";border-left:6px solid " + COLOR[f.id] },
+        el("h3", null, f.name),
+        el("span", { class: "meta" }, el("span", null, f.dates), el("span", null, best.length + " best match · " + fans.length + " interested")),
+        el("span", { class: "label" }, "Best match for"),
+        best.length ? el("div", { class: "groupcol" }, best.map(r => el("span", null, r.p.name || "Someone"))) : el("span", { class: "status" }, "Nobody yet"),
+        el("span", { class: "label" }, "Also likes something here"),
+        fans.filter(r => !best.includes(r)).length ? el("div", { class: "groupcol" }, fans.filter(r => !best.includes(r)).map(r => el("span", null, (r.p.name || "Someone") + " (" + r.counts[f.id] + ")"))) : el("span", { class: "status" }, "Nobody else")
+      ));
+    }
+    // Group consensus
+    const totals = FESTS.map(f => ({ f, n: rows.reduce((s, r) => s + r.counts[f.id], 0), people: rows.filter(r => r.counts[f.id] > 0).length }))
+      .sort((a, b) => (b.people - a.people) || (b.n - a.n));
+    const g = totals[0];
+    box.append(el("div", { class: "card", style: "--c:" + COLOR[g.f.id] + ";border:2px solid " + COLOR[g.f.id] },
+      el("span", { class: "label" }, "If the whole group goes to one festival"),
+      el("h2", { style: "color:" + COLOR[g.f.id] }, g.f.name),
+      el("p", { class: "sub", style: "margin:0" }, g.people + " of " + rows.length + " people have at least one band there (" + g.n + " picks in total). " + g.f.dates + ", about " + eur(totalOwn(g.f)) + " each with your own tent.")),
+      groups);
+  }
+
+  // ---------- Routing ----------
+  function currentView() { const h = location.hash.replace("#", ""); return ["pick", "match", "group"].includes(h) ? h : "pick"; }
+  function show() {
+    const v = currentView();
+    for (const id of ["pick", "match", "group"]) $("view-" + id).hidden = id !== v;
+    document.querySelectorAll("nav.steps a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (v === "pick") renderBands();
+    if (v === "match") renderMatch();
+    if (v === "group") renderGroup();
+    updateDock();
+  }
+  window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });
+
+  // ---------- Events ----------
+  $("name").value = me.name;
+  $("name").addEventListener("input", e => { me.name = e.target.value.slice(0, 40); store.set("name", me.name); queueSave(); });
+  $("goMatch").addEventListener("click", () => { location.hash = "match"; });
+  for (const b of [$("tentOwn"), $("tentPre")]) b.addEventListener("click", () => { me.tent = b.dataset.tent; store.set("tent", me.tent); renderMatch(); queueSave(); });
+
+  // ---------- Shared store ----------
+  let saveTimer = null;
+  function queueSave() {
+    if (!db || !myId || syncState === "readonly") return;
+    clearTimeout(saveTimer);
+    syncState = "saving"; updateDock();
+    saveTimer = setTimeout(async () => {
+      try {
+        await db.doc("friends/" + myId).set({ name: me.name || "", picks: [...me.picks], tent: me.tent, updatedAt: Date.now() });
+        syncState = "saved";
+      } catch (e) { syncState = "readonly"; }
+      updateDock();
+    }, 700);
+  }
+  async function connect() {
+    try {
+      const [dbNs, userNs] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      if (!dbNs || !userNs) { syncState = "readonly"; updateDock(); return; }
+      db = dbNs;
+      myId = await userNs.id();
+      const canWrite = await userNs.can("data.write").catch(() => null);
+      if (canWrite === false) syncState = "readonly";
+      const timer = setTimeout(() => { $("groupStatus").textContent = "Still loading the group…"; }, 10000);
+      db.collection("friends").onSnapshot(snap => {
+        clearTimeout(timer);
+        const docs = snap.docs || [];
+        friends = docs.map(d => {
+          const data = (typeof d.data === "function" ? d.data() : null) || {};
+          return { id: d.id, name: typeof data.name === "string" ? data.name.slice(0, 40) : "", picks: Array.isArray(data.picks) ? data.picks.filter(x => typeof x === "string" && BANDS[x]) : [], tent: data.tent === "pre" ? "pre" : "own" };
+        });
+        // If I have picks stored elsewhere but none locally, restore them
+        const mine = friends.find(x => x.id === myId);
+        if (mine && !me.picks.size && mine.picks.length) { mine.picks.forEach(p => { me.picks.add(p); seen.add(p); }); store.set("picks", [...me.picks]); store.set("seen", [...seen]); me.tent = mine.tent; if (currentView() === "pick") renderBands(); if (!me.name) { me.name = mine.name; $("name").value = me.name; } }
+        else if (me.picks.size && (!mine || mine.picks.join() !== [...me.picks].join() || mine.tent !== me.tent || mine.name !== me.name)) queueSave();
+        if (syncState !== "readonly" && mine) syncState = syncState === "saving" ? "saving" : "saved";
+        if (currentView() === "group") renderGroup();
+        updateDock();
+      }, () => { clearTimeout(timer); syncState = "readonly"; updateDock(); });
+    } catch (e) { syncState = "readonly"; updateDock(); }
+  }
+
+  show();
+  if (window.claude && window.claude.use) connect(); else { syncState = "readonly"; updateDock(); }
+})();
+</script>
+
+</body></html>
